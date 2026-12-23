@@ -1,12 +1,36 @@
 ```text
-           ██╗ ██╗
-           ╚═╝ ╚═╝
-  ███████╗███████╗ █████╗ ███╗   ██╗ ██████╗ ██████╗
-  ██╔════╝██╔════╝██╔══██╗████╗  ██║██╔═══██╗██╔══██╗
-  █████╗  █████╗  ███████║██╔██╗ ██║██║   ██║██████╔╝
-  ██╔══╝  ██╔══╝  ██╔══██║██║╚██╗██║██║   ██║██╔══██╗
-  ██║     ███████╗██║  ██║██║ ╚████║╚██████╔╝██║  ██║
-  ╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═╝
+                                    .
+                                    M
+                                    M
+                                   .M.
+                                   MM:
+                            ..     MM:     ..
+                             MM:. .MM:. .MM:
+                              MMM::MM:MMM::
+                             ..:MMM:MMM::M..
+                   '''MMMMMMMMMMMMMMMMMMMMMMMMMMMMM'''
+                             ''M::MMM:MMM:''
+                              ::MMM:MM::MMM
+                             :MM' ':MM' ':MM
+                            ''     :MM     ''
+                                   :MM
+                                   'M'
+                                    M
+                                    M
+                                    '
+          68b 68b
+          Y89 Y89
+________ __________        _      ___      ___   ____    ________
+`MMMMMMM `MMMMMMMMM       dM.     `MM\     `M'  6MMMMb   `MMMMMMMb.
+ MM    \  MM      \      ,MMb      MMM\     M  8P    Y8   MM    `Mb
+ MM       MM             d'YM.     M\MM\    M 6M      Mb  MM     MM
+ MM   ,   MM    ,       ,P `Mb     M \MM\   M MM      MM  MM     MM
+ MMMMMM   MMMMMMM       d'  YM.    M  \MM\  M MM      MM  MM    .M9
+ MM   `   MM    `      ,P   `Mb    M   \MM\ M MM      MM  MMMMMMM9'
+ MM       MM           d'    YM.   M    \MM\M MM      MM  MM  \M\
+ MM       MM          ,MMMMMMMMb   M     \MMM YM      M9  MM   \M\
+ MM       MM      /   d'      YM.  M      \MM  8b    d8   MM    \M\
+_MM_     _MMMMMMMMM _dM_     _dMM__M_      \M   YMMMM9   _MM_    \M\_
 ```
 
 <div align="center">
