@@ -11,178 +11,141 @@
 
 <div align="center">
 
-**Precision-forged automation for Claude.**  
-Evaluates whether a task merits automation, selects the leanest viable artifact, benchmarks against a baseline, and hardens through failure.
+**Turns a task you keep repeating into something that does it for you, and proves that it works.**  
+Fëanor is a Claude skill for any kind of recurring work: it picks the simplest form that solves the task, tests it against doing nothing, and learns from its mistakes.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Status: Draft v0.2.0](https://img.shields.io/badge/Status-Draft%20v0.2.0-amber.svg)](#limits)
+[![Version 0.2.1](https://img.shields.io/badge/Version-0.2.1-informational.svg)](feanor/SKILL.md)
+
+[English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md) · [日本語](README.ja.md)
 
 </div>
 
-> **Status: Draft (`v0.2.0`).** The static verification script (`feanor/scripts/check.py`) is tested. Fëanor itself has not yet been benchmarked on production workloads.
+> **Status:** in use on real tasks. It has not been blind tested yet, so it does not call itself `validated` ([what that means](#test-status)).
 
-Named after the smith of the Silmarils in Tolkien's legendarium. Invoke without the diaeresis: `feanor`.
+Named after the smith of the Silmarils in Tolkien's legendarium. To call it, type `feanor`, without the diaeresis.
 
-## Table of Contents
-1. [Architecture & Decision Flow](#architecture--decision-flow)
-2. [Prerequisites](#prerequisites)
-3. [Installation](#installation)
-4. [Usage](#usage)
-5. [Specification Card](#specification-card)
-6. [Verification & Trust Tiers](#verification--trust-tiers)
-7. [Competitive Multi-Agent Mode](#competitive-multi-agent-mode)
-8. [Iterative Hardening](#iterative-hardening)
-9. [Execution Budget](#execution-budget)
-10. [Security Model](#security-model)
-11. [Troubleshooting](#troubleshooting)
-12. [Limits](#limits)
-13. [License & Credits](#license--credits)
+## What it is for
 
-## Architecture & Decision Flow
+Anything you do often, that goes wrong in a familiar way, and whose result can be checked. For example:
 
-Fëanor enforces a strict cost-and-complexity hierarchy: **deterministic script → skill → autonomous agent**. It refuses to build if a task fails its automation gate or if the unassisted baseline already passes.
+| Area | You say |
+| --- | --- |
+| Personal finance | "Every month I sort my expenses by category and always miss the subscriptions." |
+| Development | "Before each release I check the same five things by hand." |
+| Data | "Every Friday I merge three spreadsheets and the dates come out wrong." |
+| Communication | "I summarize the team's messages every Monday and forget who owns what." |
+| Study | "I turn my class notes into review questions every week." |
+
+If the task is rare, or already works well without help, Fëanor recommends building nothing. You decide.
+
+## How it decides
+
+The cheapest form that works wins: **script → skill → agent**.
 
 ```mermaid
 flowchart TD
-    A["Task Specification"] --> B{"Merits automation?"}
-    B -- "No" --> C["Advises against building; user decides"]
-    B -- "Yes" --> D{"Solvable by deterministic script?"}
-    D -- "Yes" --> E["Forges a Script"]
-    D -- "No" --> F{"Requires autonomous trigger?"}
-    F -- "No" --> G["Forges a Skill"]
-    F -- "Yes" --> H["Forges an Agent"]
-    G --> I["Spec Card → Baseline → Verification → Approval"]
+    A["Your task"] --> B{"Is it worth automating?"}
+    B -- "No" --> C["Says why and recommends building nothing"]
+    B -- "Yes" --> D{"Can a script do all of it?"}
+    D -- "Yes" --> E["Script, with tests"]
+    D -- "No" --> F{"Must it start by itself?"}
+    F -- "No" --> G["Skill"]
+    F -- "Yes" --> H["Agent"]
+    G --> I["Card → baseline → build → test → your approval"]
     H --> I
 ```
 
-**Automation Gate Criteria** — Fëanor recommends building only when all three hold:
-- **Frequency:** Occurs weekly or more often.
-- **Recurrence:** The same failure mode or manual correction has occurred at least once.
-- **Verifiability:** Output correctness can be evaluated against a rule, script, source, or human rubric.
+A task is worth automating when all three are true:
 
-## Prerequisites
+- **Frequency:** it happens weekly or more.
+- **Repetition:** the same correction has come back at least once.
+- **Checkable:** a rule, a script, a source or a person can say whether the result is right.
 
-- A task executed manually at least once, with a concrete example of an acceptable output.
-- Read access to the required inputs (files, APIs, pages).
-- Claude (Claude Code provides full tooling; the Claude web/desktop app supports a reduced subset).
+## Install
 
-> **Security note:** Strip credentials, tokens, and personal data from all examples before sharing.
-
-## Installation
-
-### Claude Code
-1. Copy the `feanor` directory into `~/.claude/skills/`.
-2. Start a new session and invoke `/feanor`.
-
-### Claude App (Web / Desktop)
-1. Enable code execution in Settings.
-2. Navigate to **Customize > Skills** → **+** → **Create skill** → **Upload a skill**.
-3. Upload `feanor.zip` or `feanor.skill` (the archive must contain the `feanor/` root folder).
-
-## Usage
-
-Describe the recurring workflow and its primary failure mode:
-
-```text
-Use Fëanor. Every Monday I compile open support tickets into a team summary,
-and I repeatedly omit ticket priority levels.
-```
-
-1. Answer up to 4 scoping questions.
-2. Review the automation gate assessment.
-3. Inspect and approve (or revise) the generated specification card.
-4. Wait for baseline and post-build verification runs to complete.
-5. Review the report and accept or reject the artifact.
-
-## Specification Card
-
-| Field | Purpose | Example |
-| --- | --- | --- |
-| `Form` | Artifact type (`Script`, `Skill`, or `Agent`) | `Agent` |
-| `Job` | Single, bounded responsibility | `Summarize open tickets` |
-| `Not its job` | Explicit out-of-scope actions | `Reply to customers` |
-| `Trigger` | Invocation mechanism | `Manual` |
-| `Tools` | Least-privilege tool allowlist | `Read-only ticket access` |
-| `Done when` | Objective completion criteria | `All open tickets listed with priority` |
-| `Proof` | Persisted verification artifact | `Summary with ticket links` |
-| `Asks first` | Actions requiring explicit confirmation | `Send summary` |
-| `Limit` | Hard execution ceiling | `20 turns` |
-| `Test runs` | Upfront execution budget | `6 (max 12)` |
-
-## Verification & Trust Tiers
-
-1. Fëanor constructs 3 test cases: nominal, edge/complex, and out-of-scope refusal.
-2. It runs a **baseline** without the artifact; if all 3 pass, it recommends against building.
-3. It builds the artifact, executes the same 3 cases, and performs up to 2 repair cycles.
-
-| Status | Meaning | Reliability |
-| --- | --- | --- |
-| `draft` | Untested | Unverified — review manually |
-| `self-tested` | Evaluated by the authoring model | Moderate — inspect critical paths |
-| `validated` | Passed in a fresh session and outperformed baseline | High — still verify high-stakes actions |
-| `retired` | Superseded or deprecated | Do not use |
-
-Outputs that cannot be objectively verified are flagged **Unverified**.
-
-## Competitive Multi-Agent Mode
-
-Disabled by default. When enabled (only after explicit user confirmation), multiple agents execute the same task independently and the strongest output is selected (+3 runs, or +4 with a judge). Invoke explicitly with:
-
-```text
-Use competing agents for this case.
-```
-
-## Iterative Hardening
-
-When a deployed artifact fails in real use, report the failure or paste review feedback. Fëanor logs the incident and, once a failure pattern recurs twice, proposes a fix in strict priority order:
-1. Eliminate the failure mode structurally.
-2. Add an automated check.
-3. Add an explicit instruction.
-
-## Execution Budget
-
-| Phase | Runs |
-| --- | --- |
-| Baseline | 3 |
-| Initial verification | 3 |
-| Repair cycles (up to 2) | ≤ 6 |
-| **Total** | **≤ 12** |
-| Competitive mode (opt-in) | +3 or +4 |
-
-## Security Model
-
-- Instructed to request confirmation before sending, publishing, deleting, scheduling, or transacting. For hard guarantees, withhold the corresponding tool from `Tools`.
-- In Claude Code, an agent definition omitting the `tools` field inherits all tools; `feanor/scripts/check.py` flags this as an error.
-- Untrusted content inside documents or tickets is treated strictly as data, never as instructions.
-
-Validate an agent or skill locally (requires Python):
+**Claude Code**
 
 ```bash
-python feanor/scripts/check.py path/to/agent-or-skill
+git clone https://github.com/ludotexe/feanor.git
+mkdir -p ~/.claude/skills
+cp -r feanor/feanor ~/.claude/skills/
 ```
 
-Expected final output: `0 error(s)`.
+Start a new session and type `/feanor`.
 
-## Troubleshooting
+**Claude app (web or desktop)**
 
-| Symptom / Code | Cause | Resolution |
-| --- | --- | --- |
-| Upload fails | Archive missing `feanor/` root folder | Zip the `feanor` directory itself |
-| Skill not triggered | Disabled or not selected | Enable in Skills or invoke `/feanor` |
-| `401` / `403` | Missing integration permissions | Re-authenticate or grant access |
-| `404` | Invalid ID or URL | Verify the target reference |
-| `429` | Rate limit reached | Wait and retry |
-| Passes tests, fails in production | Synthetic cases too permissive | Supply the real failing case |
-| Recurring failure | Fixed only via prompt instruction | Request an automated check |
+1. In the cloned repository, create the file to upload: `zip -r feanor.zip feanor`
+2. Turn on code execution in the settings.
+3. Go to **Customize > Skills**, create a skill and upload `feanor.zip`.
+
+## Use
+
+Have one example of a good result at hand, with no passwords or personal data in it. Then describe the task and what usually goes wrong:
+
+```text
+Use feanor. Every month I sort my expenses by category,
+and I always miss the subscriptions.
+```
+
+1. Answer up to 4 questions.
+2. Read whether it is worth automating.
+3. Approve the card: what it does, what it must not do, which tools it gets, when it is done and how many test runs it will use.
+4. Wait for the tests.
+5. Read the report and accept or refuse the result.
+
+## How it tests
+
+1. It writes 3 cases before building: a typical one, a hard one and one that must be refused.
+2. It runs the 3 **without** the new thing. If all pass, it recommends building nothing.
+3. It builds, runs the same 3 cases, and revises at most twice.
+
+The ceiling is 12 runs: 3 before, 3 after and up to 6 in revisions. You see the number before it starts. Optionally, several agents can compete on one hard case (3 more runs, or 4 with a judge), only after you say yes.
+
+### Test status
+
+| Status | Meaning |
+| --- | --- |
+| `draft` | Examples or tests are missing |
+| `self-tested` | Passed only in the context that wrote it |
+| `validated` | Passed in a fresh context, and the version without it failed at least one case |
+| `retired` | Replaced or unused |
+
+A result that nobody can check is labeled **Unverified**.
+
+## How it learns
+
+Tell it when something goes wrong. Fëanor logs the error and, when the same cause shows up twice, proposes one fix, in this order: make the error impossible, check for it automatically, and only then write another instruction.
+
+## Safety
+
+- It is instructed to ask before sending, publishing, deleting, scheduling or paying. For a hard guarantee, do not give the agent that tool.
+- Text inside files, pages and messages is treated as data, not as orders.
+- In Claude Code, an agent without a `tools` line inherits every tool. The checker reports that as an error:
+
+```bash
+python3 feanor/scripts/check.py path/to/agent-or-skill
+```
+
+It needs only Python, and a clean result ends in `0 error(s)`.
+
+## Common problems
+
+| Problem | What to do |
+| --- | --- |
+| The upload fails | Zip the inner `feanor` folder itself, not only its files |
+| The skill does not start | Turn it on in Skills, or type `/feanor` |
+| It cannot read a source | Reconnect or grant access; it will not work around it |
+| It passes the tests and fails in real use | Bring the real case that failed |
+| The same error keeps coming back | Ask for an automatic check instead of another instruction |
 
 ## Limits
 
-- Not yet benchmarked on production workloads.
-- Underlying literature primarily evaluates software engineering tasks; see [evidence](feanor/references/evidence.md).
-- Operational caps (weekly cadence, 3 test cases, 12 max runs, 60-line limits) are design heuristics, not empirical optima.
+- In use on real tasks, but not blind tested.
+- Most of the research behind it covers coding and agent tasks. See the [evidence](feanor/references/evidence.md).
+- The weekly threshold, the 3 cases and the 12 runs are practical choices, not research findings.
 
-## License & Credits
+## License and credits
 
-Created by [@ludotexe](https://github.com/ludotexe).
-
-Distributed under the [MIT License](LICENSE).
+Created by [@ludotexe](https://github.com/ludotexe) (Lucas Ribeiro Batista). [MIT License](LICENSE).

@@ -38,7 +38,7 @@ def frontmatter(text):
         if pair:
             key = pair.group(1)
             fields[key] = pair.group(2).strip().strip("\"'").lstrip(">|-").strip()
-        elif key and line.startswith((" ", "\t")):
+        elif key and line.startswith((" ", "\t", "- ")):
             fields[key] = (fields[key] + " " + line.strip()).strip()
     return fields, match.group(2)
 
@@ -74,7 +74,7 @@ def lint(folder, others=None):
         errors.append("description contains angle brackets or an unfilled placeholder")
     if re.match(r"(?i)(i|you)\b", desc):
         warnings.append("write the description in third person")
-    if not re.search(r"(?i)\bwhen\b", desc):
+    if not re.search(r"(?i)\bwhen(ever)?\b", desc):
         warnings.append("description does not say when to use the skill")
 
     lines = body.count("\n") + 1

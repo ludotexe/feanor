@@ -31,6 +31,12 @@ class AgentChecks(unittest.TestCase):
         errors, _ = self.run_on(GOOD.replace("tools: Read, Grep\n", ""))
         self.assertTrue(any("inherit" in e for e in errors))
 
+    def test_yaml_list_of_tools_is_read(self):
+        text = GOOD.replace("tools: Read, Grep", "tools:\n- Read\n- Bash")
+        errors, warnings = self.run_on(text)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("Bash" in w for w in warnings))
+
     def test_write_tool_is_warned(self):
         _, warnings = self.run_on(GOOD.replace("Read, Grep", "Read, Bash"))
         self.assertTrue(any("Bash" in w for w in warnings))
@@ -46,6 +52,17 @@ class AgentChecks(unittest.TestCase):
     def test_placeholder_fails(self):
         errors, _ = self.run_on(GOOD + "<One action.>\n")
         self.assertTrue(any("placeholder" in e for e in errors))
+
+
+class SkillChecks(unittest.TestCase):
+    def test_whenever_counts_as_when(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root) / "link-checker"
+            folder.mkdir()
+            (folder / "SKILL.md").write_text(
+                "---\nname: link-checker\ndescription: Checks links. Use whenever links matter.\n---\n"
+                "Reply in the user's language. Check each link.\n", encoding="utf-8")
+            self.assertEqual(check.lint(folder), ([], []))
 
 
 if __name__ == "__main__":

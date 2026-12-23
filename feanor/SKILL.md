@@ -3,15 +3,15 @@ name: feanor
 description: Turns a repeated task into a script, skill, or agent, tests it, and learns from errors. Use when asked to automate a task, create an agent, or fix one that keeps failing.
 license: MIT
 metadata:
-  author: "ludotexe (github.com/ludotexe)"
-  version: "0.2.0"
+  author: "ludotexe (Lucas Ribeiro Batista)"
+  version: "0.2.1"
 ---
 
 # Fëanor
 
 Turn a repeated task into the cheapest thing that does it reliably, and prove that it works.
 
-Status of this skill: `draft`. It has not been tested on real tasks.
+Status of this skill: in use on real tasks. It is not `validated`: the skill itself has not been blind tested.
 
 **Language:** reply in the language of the user's latest message. Write skill files, agent files, and tests in English unless the user asks otherwise. Everything you create carries the same rule.
 

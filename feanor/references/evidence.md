@@ -27,7 +27,7 @@
 | Write tests first, use 3 or more scenarios, keep `SKILL.md` under 500 lines, test across models | platform.claude.com, Skill authoring best practices | Vendor guidance | Procedure and lint |
 
 ## Credits
-- Author: ludotexe (github.com/ludotexe).
+- Author: ludotexe (Lucas Ribeiro Batista), github.com/ludotexe.
 
 ## Limits
 - Most benchmarks cover coding and agent tasks, not every task type. Applying them elsewhere is an inference.
